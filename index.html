@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda con Tommy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #1e3a5f;
+      --navy-mid:    #2c5282;
+      --slate:       #3b5998;
+      --accent:      #2563eb;
+      --accent-hover:#1d4ed8;
+      --accent-light:#eff6ff;
+      --gray-50:     #f8fafc;
+      --gray-100:    #f1f5f9;
+      --gray-200:    #e2e8f0;
+      --gray-300:    #cbd5e1;
+      --gray-500:    #64748b;
+      --gray-600:    #475569;
+      --gray-700:    #334155;
+      --gray-900:    #0f172a;
+      --red:         #dc2626;
+      --red-light:   #fef2f2;
+      --green:       #16a34a;
+      --green-light: #f0fdf4;
+      --radius-sm:   6px;
+      --radius:      12px;
+      --radius-lg:   18px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow:      0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.06);
+      --shadow-lg:   0 12px 40px rgba(0,0,0,.10), 0 4px 16px rgba(0,0,0,.06);
+      --transition:  all .18s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 50%, #dde8f0 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 16px 60px;
+      color: var(--gray-900);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Header ─── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 36px;
+      max-width: 560px;
+    }
+
+    .avatar-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--accent-light), var(--shadow);
+    }
+
+    .avatar-ring svg { color: #fff; }
+
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+      letter-spacing: -.02em;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: .975rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 580px;
+      padding: 40px 36px;
+      border: 1px solid rgba(255,255,255,.8);
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px; }
+    }
+
+    /* ─── Section label ─── */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    /* ─── Form group ─── */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+      letter-spacing: -.01em;
+    }
+
+    label .req {
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    label .optional {
+      font-weight: 400;
+      color: var(--gray-500);
+      font-size: .75rem;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: .9rem;
+      color: var(--gray-900);
+      background: var(--gray-50);
+      transition: var(--transition);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:hover,
+    input[type="email"]:hover,
+    input[type="tel"]:hover,
+    input[type="date"]:hover,
+    input[type="time"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--gray-300);
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    input[type="date"]:focus,
+    input[type="time"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    input.error, select.error, textarea.error {
+      border-color: var(--red);
+      background: var(--red-light);
+    }
+
+    .field-error {
+      font-size: .75rem;
+      color: var(--red);
+      margin-top: 5px;
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    .char-count {
+      font-size: .72rem;
+      color: var(--gray-500);
+      text-align: right;
+      margin-top: 4px;
+    }
+    .char-count.warn { color: var(--red); }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    /* ─── Two columns ─── */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Meeting type toggle ─── */
+    .toggle-group {
+      display: flex;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .toggle-group input[type="radio"] { display: none; }
+
+    .toggle-group label {
+      flex: 1;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--gray-600);
+      margin: 0;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .toggle-group input[type="radio"]:checked + label {
+      background: #fff;
+      color: var(--navy);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ─── Location field (animated) ─── */
+    #location-wrapper {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height .28s ease, opacity .22s ease, margin .22s ease;
+      margin-top: 0;
+    }
+
+    #location-wrapper.visible {
+      max-height: 120px;
+      opacity: 1;
+      margin-top: 14px;
+    }
+
+    /* ─── Submit button ─── */
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--accent) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 8px;
+      letter-spacing: -.01em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--navy-mid) 0%, var(--accent-hover) 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37,99,235,.3);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-submit:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .btn-submit .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .spinner  { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Global error banner ─── */
+    .alert {
+      display: none;
+      padding: 13px 16px;
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      animation: slideIn .2s ease;
+    }
+    .alert.visible { display: flex; align-items: flex-start; gap: 10px; }
+    .alert.error   { background: var(--red-light); color: #991b1b; border: 1px solid #fecaca; }
+    .alert.success { background: var(--green-light); color: #166534; border: 1px solid #bbf7d0; }
+
+    .alert svg { flex-shrink: 0; margin-top: 1px; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Success state ─── */
+    .success-state {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .success-state.visible { display: block; }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      animation: popIn .35s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .success-state h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .success-state p {
+      color: var(--gray-500);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    .success-state .another-btn {
+      margin-top: 28px;
+      display: inline-block;
+      padding: 10px 22px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      background: none;
+      transition: var(--transition);
+    }
+
+    .success-state .another-btn:hover {
+      background: var(--gray-100);
+      border-color: var(--gray-300);
+    }
+
+    /* ─── Footer ─── */
+    .page-footer {
+      margin-top: 28px;
+      font-size: .75rem;
+      color: var(--gray-500);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div class="avatar-ring">
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </div>
+    <h1>Agenda una reunión con Tommy</h1>
+    <p class="subtitle">Completa el formulario y recibirás una confirmación por email.</p>
+  </header>
+
+  <div class="card">
+
+    <!-- Success state (hidden initially) -->
+    <div class="success-state" id="success-state">
+      <div class="success-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24"
+             fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2>¡Listo! Revisa tu email.</h2>
+      <p>Tu solicitud fue recibida y la reunión quedó agendada.<br>
+         Te enviamos una confirmación con todos los detalles.</p>
+      <button class="another-btn" onclick="resetForm()">Agendar otra reunión</button>
+    </div>
+
+    <!-- Form -->
+    <form id="booking-form" novalidate>
+
+      <!-- Global alert -->
+      <div class="alert error" id="global-alert" role="alert">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span id="global-alert-msg"></span>
+      </div>
+
+      <!-- DATOS PERSONALES -->
+      <p class="section-label">Datos personales</p>
+
+      <div class="form-group">
+        <label for="name">Nombre completo <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="Juan García" autocomplete="name" />
+        <span class="field-error" id="name-err">Por favor ingresa tu nombre completo.</span>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="email">Correo electrónico <span class="req">*</span></label>
+          <input type="email" id="email" name="email" placeholder="juan@ejemplo.com" autocomplete="email" />
+          <span class="field-error" id="email-err">Ingresa un email válido.</span>
+        </div>
+        <div class="form-group">
+          <label for="phone">Teléfono <span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" placeholder="+52 55 1234 5678" autocomplete="tel" />
+          <span class="field-error" id="phone-err">Mínimo 7 dígitos.</span>
+        </div>
+      </div>
+
+      <!-- REUNIÓN -->
+      <p class="section-label">Sobre la reunión</p>
+
+      <div class="form-group">
+        <label for="topic">Tema / motivo <span class="req">*</span></label>
+        <input type="text" id="topic" name="topic" maxlength="150"
+               placeholder="Ej. Revisión de propuesta comercial" />
+        <div class="char-count" id="topic-count">0 / 150</div>
+        <span class="field-error" id="topic-err">Por favor describe brevemente el tema.</span>
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de reunión <span class="req">*</span></label>
+        <div class="toggle-group">
+          <input type="radio" name="meetingType" id="type-virtual" value="Virtual" checked />
+          <label for="type-virtual">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="15" rx="2" ry="2"/>
+              <polyline points="17 2 12 7 7 2"/>
+            </svg>
+            Virtual
+          </label>
+          <input type="radio" name="meetingType" id="type-presencial" value="Presencial" />
+          <label for="type-presencial">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            Presencial
+          </label>
+        </div>
+      </div>
+
+      <div id="location-wrapper">
+        <div class="form-group">
+          <label for="location">Lugar de la reunión <span class="req">*</span></label>
+          <input type="text" id="location" name="location"
+                 placeholder="Ej. Oficinas en Av. Insurgentes 123, CDMX" />
+          <span class="field-error" id="location-err">Indica el lugar de la reunión.</span>
+        </div>
+      </div>
+
+      <!-- FECHA Y HORA -->
+      <p class="section-label">Fecha y hora</p>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="date">Fecha preferida <span class="req">*</span></label>
+          <input type="date" id="date" name="date" />
+          <span class="field-error" id="date-err">La fecha debe ser al menos 12 horas desde ahora.</span>
+        </div>
+        <div class="form-group">
+          <label for="time">Hora de inicio <span class="req">*</span></label>
+          <select id="time" name="time"></select>
+          <span class="field-error" id="time-err">Selecciona una hora.</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="duration">Duración <span class="req">*</span></label>
+        <select id="duration" name="duration">
+          <option value="30">30 minutos</option>
+          <option value="45">45 minutos</option>
+          <option value="60" selected>1 hora</option>
+          <option value="90">1.5 horas</option>
+          <option value="120">2 horas</option>
+        </select>
+      </div>
+
+      <!-- NOTAS -->
+      <p class="section-label">Información adicional</p>
+
+      <div class="form-group">
+        <label for="notes">Notas <span class="optional">(opcional)</span></label>
+        <textarea id="notes" name="notes" maxlength="300"
+                  placeholder="Cualquier detalle adicional que quieras compartir..."></textarea>
+        <div class="char-count" id="notes-count">0 / 300</div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn">
+        <span class="btn-text">Solicitar Reunión</span>
+        <span class="spinner"></span>
+      </button>
+
+    </form>
+  </div>
+
+  <footer class="page-footer">
+    Hecho con ♥ — &copy; Tommy
+  </footer>
+
+  <script>
+    // ─── CONFIG ───────────────────────────────────────────────────────────────
+    const APPS_SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_URL_HERE";
+
+    // ─── DOM refs ─────────────────────────────────────────────────────────────
+    const form       = document.getElementById('booking-form');
+    const submitBtn  = document.getElementById('submit-btn');
+    const globalAlert    = document.getElementById('global-alert');
+    const globalAlertMsg = document.getElementById('global-alert-msg');
+    const successState   = document.getElementById('success-state');
+    const locationWrapper = document.getElementById('location-wrapper');
+
+    // ─── Populate time select (6:00 AM – 11:00 PM, 30-min steps) ────────────
+    (function buildTimeOptions() {
+      const sel = document.getElementById('time');
+      for (let h = 6; h <= 23; h++) {
+        for (let m = 0; m < 60; m += 30) {
+          if (h === 23 && m === 30) break;
+          const hh   = String(h).padStart(2,'0');
+          const mm   = String(m).padStart(2,'0');
+          const val  = `${hh}:${mm}`;
+          const ampm = h < 12 ? 'AM' : 'PM';
+          const h12  = h === 0 ? 12 : h > 12 ? h - 12 : h;
+          const label = `${h12}:${mm} ${ampm}`;
+          const opt = new Option(label, val);
+          if (val === '09:00') opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+    })();
+
+    // ─── Set min date (today + 12 h buffer handled at validate time) ─────────
+    (function setMinDate() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth()+1).padStart(2,'0');
+      const day   = String(d.getDate()).padStart(2,'0');
+      document.getElementById('date').min = `${year}-${month}-${day}`;
+    })();
+
+    // ─── Meeting type toggle → show/hide location ─────────────────────────────
+    document.querySelectorAll('input[name="meetingType"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const presencial = document.getElementById('type-presencial').checked;
+        locationWrapper.classList.toggle('visible', presencial);
+        if (!presencial) {
+          document.getElementById('location').value = '';
+          clearFieldError('location');
+        }
+      });
+    });
+
+    // ─── Char counters ────────────────────────────────────────────────────────
+    function attachCounter(inputId, counterId, max) {
+      const el = document.getElementById(inputId);
+      const counter = document.getElementById(counterId);
+      el.addEventListener('input', () => {
+        const len = el.value.length;
+        counter.textContent = `${len} / ${max}`;
+        counter.classList.toggle('warn', len > max * 0.9);
+      });
+    }
+    attachCounter('topic', 'topic-count', 150);
+    attachCounter('notes', 'notes-count', 300);
+
+    // ─── Inline validation helpers ────────────────────────────────────────────
+    function showFieldError(id, msg) {
+      const input = document.getElementById(id);
+      const err   = document.getElementById(id + '-err');
+      if (input)  input.classList.add('error');
+      if (err)  { err.textContent = msg; err.classList.add('visible'); }
+    }
+
+    function clearFieldError(id) {
+      const input = document.getElementById(id);
+      const err   = document.getElementById(id + '-err');
+      if (input) input.classList.remove('error');
+      if (err)   err.classList.remove('visible');
+    }
+
+    // Clear error on input
+    ['name','email','phone','topic','location','date','time'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => clearFieldError(id));
+      if (el) el.addEventListener('change', () => clearFieldError(id));
+    });
+
+    // ─── Validation ───────────────────────────────────────────────────────────
+    function validate() {
+      let valid = true;
+      const now = new Date();
+
+      const name  = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const topic = document.getElementById('topic').value.trim();
+      const date  = document.getElementById('date').value;
+      const time  = document.getElementById('time').value;
+      const presencial = document.getElementById('type-presencial').checked;
+      const location   = document.getElementById('location').value.trim();
+
+      if (!name) { showFieldError('name', 'Por favor ingresa tu nombre completo.'); valid = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFieldError('email', 'Ingresa un email válido.'); valid = false; }
+      if (!/\d{7,}/.test(phone.replace(/\D/g,''))) { showFieldError('phone', 'Mínimo 7 dígitos.'); valid = false; }
+      if (!topic) { showFieldError('topic', 'Por favor describe brevemente el tema.'); valid = false; }
+
+      if (presencial && !location) {
+        showFieldError('location', 'Indica el lugar de la reunión.');
+        valid = false;
+      }
+
+      if (!date) {
+        showFieldError('date', 'Selecciona una fecha.');
+        valid = false;
+      } else {
+        const [yyyy, mm, dd] = date.split('-').map(Number);
+        const [hh, min] = time.split(':').map(Number);
+        const selectedDT = new Date(yyyy, mm-1, dd, hh, min);
+        const minAllowed = new Date(now.getTime() + 12 * 60 * 60 * 1000);
+        if (selectedDT < minAllowed) {
+          showFieldError('date', 'La reunión debe agendarse con al menos 12 horas de anticipación.');
+          valid = false;
+        }
+      }
+
+      return valid;
+    }
+
+    // ─── Show / hide global alert ─────────────────────────────────────────────
+    function showGlobalAlert(msg, type = 'error') {
+      globalAlert.className = `alert ${type} visible`;
+      globalAlertMsg.textContent = msg;
+      globalAlert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideGlobalAlert() {
+      globalAlert.className = 'alert';
+    }
+
+    // ─── Form submit ──────────────────────────────────────────────────────────
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideGlobalAlert();
+
+      if (!validate()) return;
+
+      const presencial = document.getElementById('type-presencial').checked;
+
+      const payload = {
+        name:        document.getElementById('name').value.trim(),
+        email:       document.getElementById('email').value.trim(),
+        phone:       document.getElementById('phone').value.trim(),
+        topic:       document.getElementById('topic').value.trim(),
+        meetingType: presencial ? 'Presencial' : 'Virtual',
+        location:    presencial ? document.getElementById('location').value.trim() : '',
+        date:        document.getElementById('date').value,
+        startTime:   document.getElementById('time').value,
+        duration:    parseInt(document.getElementById('duration').value, 10),
+        notes:       document.getElementById('notes').value.trim(),
+      };
+
+      // Loading state
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' }, // avoid CORS preflight
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          form.style.display = 'none';
+          successState.classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showGlobalAlert(data.message || 'Ocurrió un error. Intenta de nuevo.');
+        }
+      } catch (err) {
+        showGlobalAlert('No se pudo conectar al servidor. Verifica tu conexión e intenta de nuevo.');
+      } finally {
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+      }
+    });
+
+    // ─── Reset form ───────────────────────────────────────────────────────────
+    function resetForm() {
+      form.reset();
+      form.style.display = '';
+      successState.classList.remove('visible');
+      hideGlobalAlert();
+      locationWrapper.classList.remove('visible');
+      document.getElementById('topic-count').textContent = '0 / 150';
+      document.getElementById('notes-count').textContent = '0 / 300';
+      // Re-select 09:00
+      document.getElementById('time').value = '09:00';
+    }
+  </script>
+</body>
+</html>
